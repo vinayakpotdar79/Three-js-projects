@@ -9,36 +9,175 @@ const pane = new Pane();
 const scene = new THREE.Scene();
 
 const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
+
+// texture loader
+const textureLoader = new THREE.TextureLoader();
+
+// cube texture loader for skybox
+const cubeTextureLoader = new THREE.CubeTextureLoader()
+cubeTextureLoader.setPath('./static/cubeMap/')
+
+const backgroundCubemap = cubeTextureLoader.load( [
+  'px.png',
+  'nx.png',
+  'py.png',
+  'ny.png',
+  'pz.png',
+  'nz.png'
+] );
+
+scene.background = backgroundCubemap
+scene.environment = backgroundCubemap;
+
+const sunTexture = textureLoader.load("./static/textures/sun.png");
+sunTexture.colorSpace = THREE.SRGBColorSpace  
 const sunMaterial = new THREE.MeshBasicMaterial({
-  color:0xfff700,
-})
-
-
+  map: sunTexture,
+});
 
 const sun = new THREE.Mesh(sphereGeometry, sunMaterial);
 sun.scale.set(5,5,5);
 scene.add(sun);
 
-const earthMaterial = new THREE.MeshBasicMaterial(
+// adding textures
+const mercuryTexture = textureLoader.load("./static/textures/mercury.png");
+mercuryTexture.colorSpace = THREE.SRGBColorSpace
+const venusTexture = textureLoader.load("./static/textures/venus.png");
+venusTexture.colorSpace = THREE.SRGBColorSpace
+const earthTexture = textureLoader.load("./static/textures/earth.png");
+earthTexture.colorSpace = THREE.SRGBColorSpace
+const marsTexture = textureLoader.load("./static/textures/mars.png");
+marsTexture.colorSpace = THREE.SRGBColorSpace
+const moonTexture = textureLoader.load("./static/textures/moon.png");
+moonTexture.colorSpace = THREE.SRGBColorSpace
+
+//background
+// const backgroundTexture = textureLoader.load("./static/textures/milkyway2.png");
+// backgroundTexture.colorSpace = THREE.SRGBColorSpace
+// scene.background = backgroundTexture;
+
+//adding materials
+const mercuryMaterial = new THREE.MeshStandardMaterial({
+  map: mercuryTexture,
+});
+const venusMaterial = new THREE.MeshStandardMaterial({
+  map: venusTexture,
+});
+const earthMaterial = new THREE.MeshStandardMaterial({
+  map: earthTexture,
+});
+const marsMaterial = new THREE.MeshStandardMaterial({
+  map: marsTexture,
+});
+const moonMaterial = new THREE.MeshStandardMaterial({
+  map: moonTexture,
+});
+
+
+//planet array
+const planets = [
   {
-    color:"blue"
-  }
-)
-
-const earth = new THREE.Mesh(sphereGeometry, earthMaterial);
-earth.position.x = 10;
-scene.add(earth);
-
-
-const moonMaterial = new THREE.MeshBasicMaterial(
+    name: "Mercury",
+    radius: 0.5,
+    distance: 10,
+    speed: 0.01,
+    material: mercuryMaterial,
+    moons: [],
+  },
   {
-    color:"grey"
-  }
+    name: "Venus",
+    radius: 0.8,
+    distance: 15,
+    speed: 0.007,
+    material: venusMaterial,
+    moons: [],
+  },
+  {
+    name: "Earth",
+    radius: 1,
+    distance: 20,
+    speed: 0.005,
+    material: earthMaterial,
+    moons: [
+      {
+        name: "Moon",
+        radius: 0.3,
+        distance: 3,
+        speed: 0.015,
+      },
+    ],
+  },
+  {
+    name: "Mars",
+    radius: 0.7,
+    distance: 25,
+    speed: 0.003,
+    material: marsMaterial,
+    moons: [
+      {
+        name: "Phobos",
+        radius: 0.1,
+        distance: 2,
+        speed: 0.02,
+      },
+      {
+        name: "Deimos",
+        radius: 0.2,
+        distance: 3,
+        speed: 0.015,
+        color: 0xffffff,
+      },
+    ],
+  },
+];
+
+// functions to create planets and moons
+const createPlanet = (planet) =>{
+  const planetMesh = new THREE.Mesh(
+    sphereGeometry,
+    planet.material
+  )
+  planetMesh.scale.setScalar(planet.radius)
+  planetMesh.position.x = planet.distance
+  return planetMesh
+}
+
+const createMoon = (moon) =>{
+  const moonMesh = new THREE.Mesh(
+    sphereGeometry,
+    moonMaterial
+  )
+  moonMesh.scale.setScalar(moon.radius)
+  moonMesh.position.x = moon.distance
+  return moonMesh
+}
+
+
+const planetMeshes = planets.map((planet) =>{
+  const planetMesh = createPlanet(planet)
+  scene.add(planetMesh)
+
+  planet.moons.forEach((moon) => {
+    const moonMesh = createMoon(moon)
+    planetMesh.add(moonMesh)
+  })
+  return planetMesh
+})
+
+console.log(planetMeshes)
+
+// initialize lights
+const ambientLight = new THREE.AmbientLight(
+  0xffffff,
+  0.3
 )
-const moon = new THREE.Mesh(sphereGeometry, moonMaterial);
-moon.scale.setScalar(0.3);//scaling XYZ uniformly
-moon.position.x = 3;
-earth.add(moon);
+scene.add(ambientLight)
+
+const pointLight = new THREE.PointLight(
+  0xffffff,
+  1000
+)
+scene.add(pointLight)
 
 // initialize the camera
 const camera = new THREE.PerspectiveCamera(
@@ -61,8 +200,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 //controls
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-// controls.maxDistance = 200;
-// controls.minDistance = 20
+controls.maxDistance = 200;
+controls.minDistance = 20
 
 // add resize listener
 window.addEventListener("resize", () => {
@@ -71,19 +210,21 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-//initialize clock
-const clock = new THREE.Clock();
-
 // render loop
 const renderloop = () => {
-  earth.rotation.y += 0.001;
-  const elapsed = clock.getElapsedTime();
-  earth.position.x = Math.sin(elapsed) *10 // r *sintheetheetha   
-  earth.position.z = Math.cos(elapsed) * 10;
+    planetMeshes.forEach((planet, planetIndex)=>{
+    planet.rotation.y += 0.1*planets[planetIndex].speed // revolution speed
+    planet.position.x = Math.sin(planet.rotation.y) * planets[planetIndex].distance // revolution distance
+    planet.position.z = Math.cos(planet.rotation.y) * planets[planetIndex].distance // revolution distance
+  
+    // moons revolution
+    planet.children.forEach((moon, moonIndex) =>{
+      moon.rotation.y +=0.1* planets[planetIndex].moons[moonIndex].speed
+      moon.position.x = Math.sin(moon.rotation.y) * planets[planetIndex].moons[moonIndex].distance
+      moon.position.z = Math.cos(moon.rotation.y) * planets[planetIndex].moons[moonIndex].distance
+    })
+  })
 
-  moon.rotation.y += 0.01;
-  moon.position.x = Math.sin(elapsed ) *3;  
-  moon.position.z = Math.cos(elapsed) * 3;
   controls.update();
   renderer.render(scene, camera);
   window.requestAnimationFrame(renderloop);
