@@ -29,7 +29,7 @@ const backgroundCubemap = cubeTextureLoader.load( [
 scene.background = backgroundCubemap
 scene.environment = backgroundCubemap;
 
-const sunTexture = textureLoader.load("./static/textures/sun.png");
+const sunTexture = textureLoader.load("/static/textures/sun.png");
 sunTexture.colorSpace = THREE.SRGBColorSpace  
 const sunMaterial = new THREE.MeshBasicMaterial({
   map: sunTexture,
@@ -40,19 +40,19 @@ sun.scale.set(5,5,5);
 scene.add(sun);
 
 // adding textures
-const mercuryTexture = textureLoader.load("./static/textures/mercury.png");
+const mercuryTexture = textureLoader.load("/static/textures/mercury.png");
 mercuryTexture.colorSpace = THREE.SRGBColorSpace
-const venusTexture = textureLoader.load("./static/textures/venus.png");
+const venusTexture = textureLoader.load("/static/textures/venus.png");
 venusTexture.colorSpace = THREE.SRGBColorSpace
-const earthTexture = textureLoader.load("./static/textures/earth.png");
+const earthTexture = textureLoader.load("/static/textures/earth.png");
 earthTexture.colorSpace = THREE.SRGBColorSpace
-const marsTexture = textureLoader.load("./static/textures/mars.png");
+const marsTexture = textureLoader.load("/static/textures/mars.png");
 marsTexture.colorSpace = THREE.SRGBColorSpace
-const moonTexture = textureLoader.load("./static/textures/moon.png");
+const moonTexture = textureLoader.load("/static/textures/moon.png");
 moonTexture.colorSpace = THREE.SRGBColorSpace
 
 //background
-// const backgroundTexture = textureLoader.load("./static/textures/milkyway2.png");
+// const backgroundTexture = textureLoader.load("/static/textures/milkyway2.png");
 // backgroundTexture.colorSpace = THREE.SRGBColorSpace
 // scene.background = backgroundTexture;
 
